@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GeoShine • Next Gen Weather Experience</title>
+  <meta name="description" content="Stunning animated weather dashboard with AI insights and immersive visuals" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://geocoding-api.open-meteo.com">
+  <link rel="preconnect" href="https://api.open-meteo.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="particles-container" id="particles"></div>
+
+  <div class="weather-bg" id="weather-bg">
+    <div class="bg-layer rain-layer" id="rain-layer"></div>
+    <div class="bg-layer snow-layer" id="snow-layer"></div>
+    <div class="bg-layer clouds-layer" id="clouds-layer"></div>
+  </div>
+  <div class="app-container">
+    <header class="app-header glass-morphism">
+      <div class="brand-section">
+        <div class="logo-container">
+          <svg viewBox="0 0 80 80" class="logo-aurora" aria-hidden="true">
+            <defs>
+              <linearGradient id="aurora-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#6ea8ff;stop-opacity:1" />
+                <stop offset="50%" style="stop-color:#9f7aea;stop-opacity:1" />
+                <stop offset="100%" style="stop-color:#ff6b9d;stop-opacity:1" />
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                <feMerge> 
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <circle cx="40" cy="40" r="16" fill="url(#aurora-gradient)" filter="url(#glow)" class="logo-core"></circle>
+            <g class="logo-rings">
+              <circle cx="40" cy="40" r="25" fill="none" stroke="url(#aurora-gradient)" stroke-width="2" opacity="0.6" class="ring-1"></circle>
+              <circle cx="40" cy="40" r="32" fill="none" stroke="url(#aurora-gradient)" stroke-width="1" opacity="0.4" class="ring-2"></circle>
+            </g>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">GeoShine</h1>
+          <span class="brand-subtitle">Next Gen Experience</span>
+        </div>
+      </div>
+
+      <div class="search-section">
+        <form id="search-form" class="search-form" autocomplete="off">
+          <div class="search-container glass-effect">
+            <div class="search-icon">🔍</div>
+            <input id="search-input" type="text" placeholder="Search cities worldwide..." aria-label="Search city" />
+            <button class="search-btn gradient-btn" id="btn-search" type="submit" aria-label="Search">
+              <span>Search</span>
+              <div class="btn-ripple"></div>
+            </button>
+          </div>
+          <ul id="autocomplete" class="autocomplete glass-morphism" role="listbox" aria-label="Suggestions"></ul>
+        </form>
+        
+        <div class="action-buttons">
+          <button class="action-btn glass-effect" id="btn-geolocate" title="Use my location" aria-label="Use my location">
+            <span class="btn-icon">📍</span>
+            <span class="btn-label">My Location</span>
+            <div class="btn-ripple"></div>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="hero-weather glass-morphism">
+        <div class="hero-content">
+          <div class="weather-visual">
+            <div class="main-icon" id="current-icon"></div>
+            <div class="weather-particles" id="weather-particles"></div>
+          </div>
+          
+          <div class="weather-info">
+            <div class="temperature-display">
+              <span id="current-temp" class="main-temp">--°</span>
+              <div class="temp-range">
+                <span id="temp-high" class="temp-high">--°</span>
+                <span class="temp-divider">/</span>
+                <span id="temp-low" class="temp-low">--°</span>
+              </div>
+            </div>
+            
+            <div class="weather-desc">
+              <h2 id="current-desc" class="weather-title">Loading...</h2>
+              <p id="weather-subtitle" class="weather-sub">Preparing your forecast</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="location-info">
+          <div class="location-text">
+            <h3 id="place-name" class="location-name">—</h3>
+            <p id="place-meta" class="location-meta">—</p>
+          </div>
+          <div class="weather-status">
+            <div class="status-indicator" id="status-indicator"></div>
+            <span id="last-updated" class="update-time">Just now</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="ai-insights glass-morphism">
+        <div class="section-header">
+          <h3>🤖 AI Weather Insights</h3>
+          <div class="ai-thinking" id="ai-thinking">
+            <span class="thinking-dot"></span>
+            <span class="thinking-dot"></span>
+            <span class="thinking-dot"></span>
+          </div>
+        </div>
+        <div id="ai-content" class="ai-content">
+          <div class="insight-card">
+            <span class="insight-icon">💡</span>
+            <p id="ai-suggestion" class="insight-text">Analyzing weather patterns...</p>
+          </div>
+          <div class="insight-card">
+            <span class="insight-icon">👕</span>
+            <p id="clothing-suggestion" class="insight-text">Preparing outfit recommendations...</p>
+          </div>
+          <div class="insight-card">
+            <span class="insight-icon">🚗</span>
+            <p id="activity-suggestion" class="insight-text">Planning activity suggestions...</p>
+          </div>
+        </div>
+      </section>
+      <section class="metrics-grid">
+        <div class="metric-card glass-effect comfort-card">
+          <div class="metric-header">
+            <span class="metric-icon">🌡️</span>
+            <span class="metric-label">Feels Like</span>
+          </div>
+          <div class="metric-value" id="metric-feels">--°</div>
+          <div class="metric-bar">
+            <div class="bar-fill" id="feels-bar"></div>
+          </div>
+        </div>
+
+        <div class="metric-card glass-effect humidity-card">
+          <div class="metric-header">
+            <span class="metric-icon">💧</span>
+            <span class="metric-label">Humidity</span>
+          </div>
+          <div class="metric-value" id="metric-humidity">--%</div>
+          <div class="humidity-visual">
+            <div class="water-drop" id="humidity-drop"></div>
+          </div>
+        </div>
+
+        <div class="metric-card glass-effect wind-card">
+          <div class="metric-header">
+            <span class="metric-icon">💨</span>
+            <span class="metric-label">Wind Speed</span>
+          </div>
+          <div class="metric-value" id="metric-wind">-- km/h</div>
+          <div class="wind-indicator">
+            <div class="wind-arrow" id="wind-arrow"></div>
+          </div>
+        </div>
+
+        <div class="metric-card glass-effect uv-card">
+          <div class="metric-header">
+            <span class="metric-icon">☀️</span>
+            <span class="metric-label">UV Index</span>
+          </div>
+          <div class="metric-value" id="metric-uv">--</div>
+          <div class="uv-scale">
+            <div class="uv-indicator" id="uv-indicator"></div>
+          </div>
+        </div>
+
+        <div class="metric-card glass-effect pressure-card">
+          <div class="metric-header">
+            <span class="metric-icon">📊</span>
+            <span class="metric-label">Pressure</span>
+          </div>
+          <div class="metric-value" id="metric-pressure">-- hPa</div>
+          <div class="pressure-gauge">
+            <div class="gauge-needle" id="pressure-needle"></div>
+          </div>
+        </div>
+
+        <div class="metric-card glass-effect visibility-card">
+          <div class="metric-header">
+            <span class="metric-icon">👁️</span>
+            <span class="metric-label">Visibility</span>
+          </div>
+          <div class="metric-value" id="metric-visibility">-- km</div>
+          <div class="visibility-indicator">
+            <div class="visibility-line" id="visibility-line"></div>
+          </div>
+        </div>
+      </section>
+      <section class="hourly-section glass-morphism">
+        <div class="section-header">
+          <h3>📈 24-Hour Forecast</h3>
+          <div class="chart-controls">
+            <button class="chart-btn active" data-type="temperature">Temperature</button>
+            <button class="chart-btn" data-type="precipitation">Precipitation</button>
+            <button class="chart-btn" data-type="wind">Wind</button>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="hourly-canvas" width="1200" height="320"></canvas>
+          <div id="chart-tooltip" class="chart-tooltip"></div>
+        </div>
+      </section>
+      <section class="sun-moon-tracker glass-morphism">
+        <div class="section-header">
+          <h3>🌅 Sun & Moon</h3>
+          <div id="day-night-toggle" class="day-night-switch">
+            <span class="switch-label">Day</span>
+            <div class="switch-track">
+              <div class="switch-thumb"></div>
+            </div>
+            <span class="switch-label">Night</span>
+          </div>
+        </div>
+        
+        <div class="sun-moon-content">
+          <div class="sun-path">
+            <div class="path-arc"></div>
+            <div class="sun-position" id="sun-position">☀️</div>
+            <div class="time-markers">
+              <div class="time-marker sunrise">
+                <span class="marker-time" id="sunrise-time">06:30</span>
+                <span class="marker-label">Sunrise</span>
+              </div>
+              <div class="time-marker sunset">
+                <span class="marker-time" id="sunset-time">18:45</span>
+                <span class="marker-label">Sunset</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="moon-phase">
+            <div class="moon-visual" id="moon-visual">🌙</div>
+            <div class="moon-info">
+              <span id="moon-phase-name" class="phase-name">Waxing Crescent</span>
+              <span id="moon-illumination" class="illumination">45% illuminated</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="forecast-section glass-morphism">
+        <div class="section-header">
+          <h3>📅 7-Day Forecast</h3>
+          <div class="forecast-view-toggle">
+            <button class="view-btn active" data-view="card">Cards</button>
+            <button class="view-btn" data-view="list">List</button>
+          </div>
+        </div>
+        <div id="forecast" class="forecast-container card-view"></div>
+      </section>
+      <section class="favorites-section glass-morphism">
+        <div class="section-header">
+          <h3>⭐ Favorite Locations</h3>
+          <button id="btn-save-fav" class="save-fav-btn gradient-btn">
+            <span>💾 Save Current</span>
+            <div class="btn-ripple"></div>
+          </button>
+        </div>
+        <div id="favorites" class="favorites-grid"></div>
+      </section>
+    </main>
+  </div>
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <h3>Fetching Weather Data</h3>
+      <p id="loading-text">Connecting to satellites...</p>
+    </div>
+  </div>
+  
+  <template id="tpl-forecast-card">
+    <div class="forecast-card glass-effect">
+      <div class="forecast-date">
+        <span class="day-name">Mon</span>
+        <span class="day-date">Dec 25</span>
+      </div>
+      <div class="forecast-weather">
+        <div class="forecast-icon"></div>
+        <div class="forecast-temps">
+          <span class="temp-max">--°</span>
+          <span class="temp-min">--°</span>
+        </div>
+      </div>
+      <div class="forecast-details">
+        <span class="weather-desc">Sunny</span>
+        <div class="mini-metrics">
+          <span class="mini-metric">
+            <span class="mini-icon">💧</span>
+            <span class="mini-value">20%</span>
+          </span>
+          <span class="mini-metric">
+            <span class="mini-icon">💨</span>
+            <span class="mini-value">15 km/h</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-favorite-card">
+    <div class="favorite-card glass-effect">
+      <div class="fav-header">
+        <h4 class="fav-name">New York</h4>
+        <button class="fav-remove" title="Remove">✕</button>
+      </div>
+      <div class="fav-weather">
+        <div class="fav-icon">☀️</div>
+        <div class="fav-temp">25°</div>
+      </div>
+      <div class="fav-desc">Sunny</div>
+      <div class="fav-time">2:30 PM</div>
+    </div>
+  </template>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
